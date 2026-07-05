@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Test/build artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime outputs
+Output/
+Input/
+Done/
+*.xlsx
+*.xls
+*.csv
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS/editor
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
