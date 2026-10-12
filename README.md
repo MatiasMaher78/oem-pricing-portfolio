@@ -1,8 +1,21 @@
-# Portfolio Scraping Engine - Books to Scrape Demo
+# OEM Pricing Engine — Public Demo
 
-This repository is a public, self-contained portfolio version of a resilient scraping pipeline. It targets [Books to Scrape](https://books.toscrape.com), a public sandbox explicitly built for practicing web scraping, and extracts catalogue prices and metadata into structured outputs.
+Public, sanitized version of the scraping engine behind a weekly OEM pricing ETL I built for an automotive parts recycler in Spain (250–300 products per week, still in use). The production pipeline runs against a private source and real inventory; this demo runs the same engine core against [Books to Scrape](https://books.toscrape.com), a public sandbox built for practicing web scraping.
+
+Full project write-up: [Automotive OEM Pricing ETL](https://matiasmaher78.github.io/automation/scripts/2026/01/23/precios-oem.html)
 
 The goal is to demonstrate architecture and engineering decisions rather than target a production website. The code is intentionally generic: endpoints, runtime outputs, cache files, and local environment values are separated from the implementation.
+
+## Demo vs production
+
+| Included in this demo | Production only (not included) |
+| --- | --- |
+| curl_cffi HTTP client with a browser-like profile | Batch input from CSV/XLSX/XLS files of OEM references |
+| HTML parsing with BeautifulSoup | Title relevance filtering against each OEM query |
+| P5/P95 min/max filtering with fallback | Matching-listing count per part (Units) |
+| TTL cache, retries with fixed backoff, jittered delay between pages | Incremental checkpoints for long batches |
+| Detection log for anomalies | Automated availability check before each batch |
+| pytest suite on local HTML fixtures | CSV fallback when XLSX export fails |
 
 ## What It Does
 
