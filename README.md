@@ -1,10 +1,59 @@
-# OEM Pricing Engine — Public Demo
+# Automotive OEM Pricing ETL
 
-Public, sanitized version of the scraping engine behind a weekly OEM pricing ETL I built for an automotive parts recycler in Spain (250–300 products per week, still in use). The production pipeline runs against a private source and real inventory; this demo runs the same engine core against [Books to Scrape](https://books.toscrape.com), a public sandbox built for practicing web scraping.
+[English](README.md) · [Español](README.es.md)
 
-Full project write-up: [Automotive OEM Pricing ETL](https://matiasmaher78.github.io/automation/scripts/2026/01/23/precios-oem.html)
+[Full portfolio case](https://matiasmaher78.github.io/automation/scripts/2026/01/23/precios-oem.html)
 
-The goal is to demonstrate architecture and engineering decisions rather than target a production website. The code is intentionally generic: endpoints, runtime outputs, cache files, and local environment values are separated from the implementation.
+## Implemented workflow and documented architecture
+
+I designed, implemented and maintained the original Python OEM pricing ETL, bringing outsourced weekly execution in-house. I owned requirements, extraction, data quality rules, recovery and operational documentation, and documented its architecture with SQL, PostgreSQL, Apache Airflow, dbt and Azure Data Lake Gen2.
+
+My Pricing batches processed **250–300 products per week**.
+
+### Pipeline and technical decisions
+
+I processed CSV/XLSX/XLS batches, preserved part IDs and OEM references, normalized queries and retrieved listings over HTTP with curl_cffi. I moved from browser automation to HTTP to reduce execution overhead. I parsed HTML with BeautifulSoup, filtered titles for relevance and applied P5/P95 percentiles before calculating the documented market-price range excluding VAT.
+
+```text
+Airflow → CSV/XLSX/XLS batch → Python/Pandas + curl_cffi
+→ ADLS Gen2: responses and observations → PostgreSQL load
+→ dbt-postgres: SQL, relevance, P5/P95 and tests
+→ Python: XLSX/CSV → commercial team → review and ERP publication
+```
+
+`Units` means valid matching listings, not stock or sales. I retained unmatched products for review without assigning an automatic price. The commercial team calculated margins, obtained management approval and loaded prices into the ERP.
+
+I added persistent TTL caching, controlled retries, an availability check, checkpoints, logs, a CLI and automated tests. I retained CSV output as a fallback for XLSX export failures. These decisions supported recovery of long batches and recurring delivery.
+
+### Results and continuity
+
+The original system processed **250–300 products per week in approximately five hours per batch**. I removed the execution dependency on a contractor whose unavailability could delay delivery by **one or two days**. I handed over the pipeline in **October 2026**, operational, documented and tested; the handover account records its continued use as a weekly internal service. These figures belong to the original Python system.
+
+### Orchestration, storage and transformation
+
+I documented the following responsibilities to separate acquisition, persistence, SQL transformation and delivery. The verified implementation and historical results belong to the original Python ETL; the SQL/cloud components describe the documented architecture.
+
+| Component | Responsibility in the pipeline |
+|---|---|
+| Apache Airflow | Coordinate the weekly batch, extraction, loading, dbt models, checks and export; recover failed tasks. |
+| Azure Data Lake Gen2 | Preserve inputs, responses, observations and reports versioned by batch. |
+| Python loader and PostgreSQL | Load observations transactionally from ADLS; PostgreSQL executes SQL transformations. |
+| dbt Core with `dbt-postgres` | Model staging and aggregates by OEM context, apply specified relevance and P5/P95 rules, and run uniqueness, relationship and range tests. |
+| Python exporter | Generate XLSX/CSV from approved results for commercial review. |
+
+In the documented architecture, stable batch keys and idempotent loading support recovery without duplicate results. Observations are aggregated by OEM context and mapped to input parts without multiplying counts. Airflow coordinates PostgreSQL loading, dbt models and tests, and export. Retained ADLS snapshots support reproduction of a run rather than treating current prices as historical observations.
+
+**Stack:** Python · SQL · Pandas · curl_cffi · PostgreSQL · Apache Airflow · dbt · dbt-postgres · Azure Data Lake Gen2 · pytest. I retained BeautifulSoup for parsing and XLSX/CSV for delivery.
+
+### Public evidence
+
+The [sanitized core on GitHub](https://github.com/MatiasMaher78/oem-pricing-portfolio) uses Books to Scrape. It retains extraction, parsing, percentiles, caching and fixture-based tests; it excludes real OEM input, relevance, `Units`, checkpoints, the availability check and CSV fallback from the private system.
+
+![Enterprise workflow — not runnable infrastructure included in the demo.](assets/architecture/pricing-pipeline-en.svg)
+
+## Public demo and runnable scope
+
+This repository runs only the sanitized HTTP core against Books to Scrape. Its install commands do not install or deploy SQL/PostgreSQL, Apache Airflow, dbt, dbt-postgres or ADLS services. The enterprise pipeline above is context, not runnable infrastructure included in this demo.
 
 ## Demo vs production
 
