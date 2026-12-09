@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="424" viewBox="0 0 440 424" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">Original implemented system</title>
+<desc id="desc">CSV / XLSX / XLS part batch → Python · HTTP · BeautifulSoup; Cache, retries and checkpoints → Relevance · P5/P95; Min Price / Max Price / Units → XLSX / CSV → commercial team; Margins, review and ERP publication</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#475569"/></marker></defs>
+<rect width="100%" height="100%" rx="12" fill="#fff"/>
+<text x="220" y="28" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#0B3A5B">Original implemented system</text>
+<rect x="20" y="56" width="400" height="64" rx="8" fill="#F4F9F7" stroke="#0B3A5B" stroke-width="1.5"/>
+<text x="220" y="81" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">CSV / XLSX / XLS part batch</text>
+<path d="M220,120 V139" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="20" y="144" width="400" height="64" rx="8" fill="#F4F9F7" stroke="#0B3A5B" stroke-width="1.5"/>
+<text x="220" y="169" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">Python · HTTP · BeautifulSoup</text>
+<text x="220" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">Cache, retries and checkpoints</text>
+<path d="M220,208 V227" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="20" y="232" width="400" height="64" rx="8" fill="#F4F9F7" stroke="#0B3A5B" stroke-width="1.5"/>
+<text x="220" y="257" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">Relevance · P5/P95</text>
+<text x="220" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">Min Price / Max Price / Units</text>
+<path d="M220,296 V315" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="20" y="320" width="400" height="64" rx="8" fill="#F4F9F7" stroke="#0B3A5B" stroke-width="1.5"/>
+<text x="220" y="345" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">XLSX / CSV → commercial team</text>
+<text x="220" y="366" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#0F172A">Margins, review and ERP publication</text>
+</svg>

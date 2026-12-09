@@ -1,59 +1,20 @@
 # Automotive OEM Pricing ETL
 
-[English](README.md) · [Español](README.es.md)
+[English](README.md) · [Español](README.es.md) · [Portfolio](https://matiasmaher78.github.io/automation/scripts/2026/01/23/precios-oem.html)
 
-[Full portfolio case](https://matiasmaher78.github.io/automation/scripts/2026/01/23/precios-oem.html)
+I designed, implemented and maintained the original Python OEM pricing ETL, bringing outsourced weekly execution in-house. I owned requirements, extraction, data quality rules, recovery and operational documentation.
 
-## Implemented workflow and documented architecture
+The original system processed **250–300 products per week in approximately five hours per batch**. I removed the execution dependency on a contractor whose unavailability could delay delivery by **one or two days**. I handed over the pipeline in **October 2026**, operational, documented and tested; I confirmed in my handover documentation that it remained in weekly use as an internal service. These figures belong to the original Python system.
 
-I designed, implemented and maintained the original Python OEM pricing ETL, bringing outsourced weekly execution in-house. I owned requirements, extraction, data quality rules, recovery and operational documentation, and documented its architecture with SQL, PostgreSQL, Apache Airflow, dbt and Azure Data Lake Gen2.
+## Workflow I built
 
-My Pricing batches processed **250–300 products per week**.
+![Automotive OEM Pricing ETL](assets/architecture/pricing-original-en.svg)
 
-### Pipeline and technical decisions
-
-I processed CSV/XLSX/XLS batches, preserved part IDs and OEM references, normalized queries and retrieved listings over HTTP with curl_cffi. I moved from browser automation to HTTP to reduce execution overhead. I parsed HTML with BeautifulSoup, filtered titles for relevance and applied P5/P95 percentiles before calculating the documented market-price range excluding VAT.
-
-```text
-Airflow → CSV/XLSX/XLS batch → Python/Pandas + curl_cffi
-→ ADLS Gen2: responses and observations → PostgreSQL load
-→ dbt-postgres: SQL, relevance, P5/P95 and tests
-→ Python: XLSX/CSV → commercial team → review and ERP publication
-```
-
-`Units` means valid matching listings, not stock or sales. I retained unmatched products for review without assigning an automatic price. The commercial team calculated margins, obtained management approval and loaded prices into the ERP.
-
-I added persistent TTL caching, controlled retries, an availability check, checkpoints, logs, a CLI and automated tests. I retained CSV output as a fallback for XLSX export failures. These decisions supported recovery of long batches and recurring delivery.
-
-### Results and continuity
-
-The original system processed **250–300 products per week in approximately five hours per batch**. I removed the execution dependency on a contractor whose unavailability could delay delivery by **one or two days**. I handed over the pipeline in **October 2026**, operational, documented and tested; the handover account records its continued use as a weekly internal service. These figures belong to the original Python system.
-
-### Orchestration, storage and transformation
-
-I documented the following responsibilities to separate acquisition, persistence, SQL transformation and delivery. The verified implementation and historical results belong to the original Python ETL; the SQL/cloud components describe the documented architecture.
-
-| Component | Responsibility in the pipeline |
-|---|---|
-| Apache Airflow | Coordinate the weekly batch, extraction, loading, dbt models, checks and export; recover failed tasks. |
-| Azure Data Lake Gen2 | Preserve inputs, responses, observations and reports versioned by batch. |
-| Python loader and PostgreSQL | Load observations transactionally from ADLS; PostgreSQL executes SQL transformations. |
-| dbt Core with `dbt-postgres` | Model staging and aggregates by OEM context, apply specified relevance and P5/P95 rules, and run uniqueness, relationship and range tests. |
-| Python exporter | Generate XLSX/CSV from approved results for commercial review. |
-
-In the documented architecture, stable batch keys and idempotent loading support recovery without duplicate results. Observations are aggregated by OEM context and mapped to input parts without multiplying counts. Airflow coordinates PostgreSQL loading, dbt models and tests, and export. Retained ADLS snapshots support reproduction of a run rather than treating current prices as historical observations.
-
-**Stack:** Python · SQL · Pandas · curl_cffi · PostgreSQL · Apache Airflow · dbt · dbt-postgres · Azure Data Lake Gen2 · pytest. I retained BeautifulSoup for parsing and XLSX/CSV for delivery.
-
-### Public evidence
-
-The [sanitized core on GitHub](https://github.com/MatiasMaher78/oem-pricing-portfolio) uses Books to Scrape. It retains extraction, parsing, percentiles, caching and fixture-based tests; it excludes real OEM input, relevance, `Units`, checkpoints, the availability check and CSV fallback from the private system.
-
-![Enterprise workflow — not runnable infrastructure included in the demo.](assets/architecture/pricing-pipeline-en.svg)
+**Stack:** Python · Pandas · curl_cffi · BeautifulSoup · HTTP Web Scraping · ETL · pytest · CLI · XLSX/CSV.
 
 ## Public demo and runnable scope
 
-This repository runs only the sanitized HTTP core against Books to Scrape. Its install commands do not install or deploy SQL/PostgreSQL, Apache Airflow, dbt, dbt-postgres or ADLS services. The enterprise pipeline above is context, not runnable infrastructure included in this demo.
+In this demo I publish the HTTP core against Books to Scrape: extraction, parsing, percentiles, caching and fixture-based tests. I kept business OEM data, enterprise relevance rules and private artifacts out of the demo.
 
 ## Demo vs production
 
@@ -66,16 +27,16 @@ This repository runs only the sanitized HTTP core against Books to Scrape. Its i
 | Detection log for anomalies | Automated availability check before each batch |
 | pytest suite on local HTML fixtures | CSV fallback when XLSX export fails |
 
-## What It Does
+## What it does
 
-The scraper visits catalogue pages, parses book cards, extracts title, price, availability, rating, source page, and item URL, then writes:
+The scraper visits catalog pages, parses book cards, extracts title, price, availability, rating, source page, and item URL, then writes:
 
-- `Output/books_output.xlsx` with row-level catalogue data
+- `Output/books_output.xlsx` with row-level catalog data
 - `Output/summary.json` with min/max price summary after robust filtering
 - `Output/cache.json` with TTL-based page cache
 - `Output/detection_log.txt` only when anomalous events occur
 
-## Why This Design
+## Why this design
 
 ### curl_cffi HTTP Client
 
@@ -89,17 +50,17 @@ Books to Scrape returns straightforward HTML product cards. BeautifulSoup keeps 
 
 The `filter_prices_for_minmax()` helper uses percentiles P5/P95 to reduce the effect of extreme values when reporting a min/max range. If filtering leaves too little data, it falls back to the original sample instead of over-pruning small batches.
 
-This is useful for catalogue-style scraping where occasional anomalous prices can distort summary statistics.
+This is useful for catalog-style scraping where occasional anomalous prices can distort summary statistics.
 
-### Cache With TTL
+### Cache with ttl
 
 A JSON cache avoids repeated page downloads during development and scheduled runs. Each cache entry has `cached_at`; stale entries expire after `CACHE_TTL_DAYS`.
 
-### Retry, Backoff, and Jitter
+### Retry, backoff, and jitter
 
 The scraper uses fixed retry backoff (`2`, `5`, `10` seconds by default) and random jitter between page requests. This models responsible rate limiting for repeatable scraping workflows.
 
-### Detection Log
+### Detection log
 
 `Output/detection_log.txt` is separate from normal output. It records only unusual conditions:
 
@@ -110,7 +71,7 @@ The scraper uses fixed retry backoff (`2`, `5`, `10` seconds by default) and ran
 
 Clean runs do not create noise.
 
-## Project Structure
+## Project structure
 
 ```text
 .
@@ -124,6 +85,8 @@ Clean runs do not create noise.
 |-- requirements-dev.txt
 |-- pyproject.toml
 |-- LICENSE
+|-- assets/architecture/
+|-- README.es.md
 `-- README.md
 ```
 
@@ -167,11 +130,11 @@ Useful options:
 
 | Option | Purpose |
 | --- | --- |
-| `--batch` | Number of catalogue items to output |
+| `--batch` | Number of catalog items to output |
 | `--start` | Zero-based item offset |
 | `--delay` | Base delay between page requests; actual sleep uses jitter |
 | `--timeout` | HTTP timeout in seconds |
-| `--max-pages` | Maximum catalogue pages to scan |
+| `--max-pages` | Maximum catalog pages to scan |
 | `--output-folder` | Runtime output directory |
 | `--verbose` | Reserved for more detailed local diagnostics |
 
@@ -193,7 +156,7 @@ The test suite covers:
 - detection logging for suspicious status and invalid HTML
 - clean run behavior without detection-log noise
 
-## Smoke Test
+## Smoke test
 
 A real smoke test can be run manually against the public sandbox:
 
